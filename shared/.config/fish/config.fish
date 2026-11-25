@@ -1,20 +1,24 @@
 set -gx PNPM_HOME "$HOME/.local/share/pnpm"
-set -l base_paths "$HOME/.local/bin" "$HOME/bin" "$PNPM_HOME/bin"
+
+set -l base_paths "$HOME/.local/bin" "$HOME/bin"
+
 for node_bin in $PNPM_HOME/nodejs/*/bin
     if test -d "$node_bin"
         set -a base_paths "$node_bin"
     end
 end
+
 if type -q npm
     set -l npm_prefix (npm config get prefix 2>/dev/null)
     if test -n "$npm_prefix"
         set -a base_paths "$npm_prefix/bin"
     end
 end
-set -a base_paths $PNPM_HOME
+
 for path_entry in $base_paths
     set -gx PATH (string match -v -e $path_entry $PATH)
 end
+
 set -gx PATH $base_paths $PATH
 set -gx PI_CODING_AGENT_DIR "$HOME/.config/pi"
 
@@ -96,11 +100,11 @@ if status is-interactive
     end
 end
 
-function npm
-    echo "⚠️  Use pnpm instead! (npm is disabled in shell)"
-    echo "   Run: pnpm \$argv"
-    return 1
-end
+# function npm
+#     echo "⚠️  Use pnpm instead! (npm is disabled in shell)"
+#     echo "   Run: pnpm \$argv"
+#     return 1
+# end
 
 
 set -l nix_state_home "$HOME/.local/state"

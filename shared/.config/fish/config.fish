@@ -59,20 +59,25 @@ if status is-interactive
     end
 
     # --- SSH Agent ---
-    set -l ssh_agent_socket "$XDG_RUNTIME_DIR/ssh-agent.socket"
-    if test -z "$XDG_RUNTIME_DIR"
+    set -l runtime_dir (string trim -r -c / "$XDG_RUNTIME_DIR")
+    set -l ssh_agent_socket
+    if test -z "$runtime_dir"
         set ssh_agent_socket "/tmp/ssh-agent-$USER.sock"
+    else
+        set ssh_agent_socket "$runtime_dir/ssh-agent.socket"
     end
 
-    if not set -q SSH_AUTH_SOCK; or test -z "$SSH_AUTH_SOCK"
+    if not ssh-add -l >/dev/null 2>&1
         set -gx SSH_AUTH_SOCK "$ssh_agent_socket"
     end
 
-    if test "$SSH_AUTH_SOCK" = "$ssh_agent_socket"
-        ssh-add -l >/dev/null 2>&1
-        if test $status -eq 2
-            command rm -f "$SSH_AUTH_SOCK"
-            eval (ssh-agent -c -a "$SSH_AUTH_SOCK")
+    if not ssh-add -l >/dev/null 2>&1
+        command rm -f "$ssh_agent_socket"
+        set -l agent_output (ssh-agent -c -a "$ssh_agent_socket" 2>/dev/null)
+        if test -n "$agent_output"
+            eval "$agent_output"
+        else
+            set -gx SSH_AUTH_SOCK "$ssh_agent_socket"
         end
     end
 
@@ -92,7 +97,7 @@ if status is-interactive
     end
 
     if type -q fastfetch
-        fastfetch
+        fastfetch --structure-disabled Display:DE:WM:WMTheme:Theme:Icons:Font:Cursor
     end
 
     if type -q starship
